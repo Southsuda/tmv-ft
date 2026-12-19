@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HDR variant: a real SurfaceView is the only output path that keeps the
+     decoder's HDR10/PQ buffers intact all the way to SurfaceFlinger (see
+     Media3PlayerView.logDisplayHdr). A SurfaceView needs hybrid composition,
+     and hybrid composition puts the native view above every Flutter widget —
+     so the Flutter OSD cannot be drawn over this view. Media3's own controller
+     is enabled here as the in-video control surface instead. -->
+<androidx.media3.ui.PlayerView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/media3_player_view"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black"
+    android:keepScreenOn="true"
+    app:resize_mode="fit"
+    app:show_buffering="when_playing"
+    app:shutter_background_color="@android:color/black"
+    app:surface_type="surface_view"
+    app:use_controller="false" />

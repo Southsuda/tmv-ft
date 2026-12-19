@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The IPTV feature talks to Xtream-Codes portals, and those are plain HTTP —
+  `http://configuration.tn/live/user/pass/1234.ts`, not HTTPS. Android blocks
+  cleartext by default from API 28, so without this the whole Live TV section
+  works in a debug build (Flutter's debug manifest merges in
+  `usesCleartextTraffic="true"`) and fails silently in the release APK. That
+  asymmetry is the worst kind of bug: it only appears after shipping.
+
+  Why `cleartextTrafficPermitted` rather than a domain allow-list: the portal
+  hosts come from a scraped third-party database — 1,600 arbitrary domains and
+  new ones appear constantly. There is no stable list to enumerate, and one that
+  lagged behind would break the feature just as silently.
+
+  HTTPS is still preferred and still verified: `cleartextTrafficPermitted` only
+  permits plain HTTP where a server actually offers it, it does not downgrade
+  anything that works over TLS. System CAs only — no user-installed trust, so
+  this does not weaken interception protection.
+
+  If the portal source is ever replaced with one that speaks HTTPS, delete this
+  file and the manifest attribute together.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

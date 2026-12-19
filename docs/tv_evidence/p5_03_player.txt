@@ -1,0 +1,1 @@
+Google TV Set up Google TV Sign in to your Google account to access your apps and voice assistant. To use your TV without internet, unplug the ethernet cable from the back of your TV. After "Set up now" has been selected, if you cancel by pressing Home or similar remote buttons before completing the full setup process, then internet will be disabled. Set up Google TV Cancel

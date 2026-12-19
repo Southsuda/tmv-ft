@@ -1,0 +1,78 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select newest installed Xcode
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$XCODE_APP" ]; then
+            echo "Selecting $XCODE_APP"
+            sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          fi
+          xcodebuild -version
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Verify Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Restore GoogleService-Info.plist from secret
+        env:
+          GOOGLE_SERVICE_INFO_PLIST_B64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICE_INFO_PLIST_B64" ]; then
+            echo "$GOOGLE_SERVICE_INFO_PLIST_B64" | base64 --decode > ios/Runner/GoogleService-Info.plist
+            echo "Restored GoogleService-Info.plist from secret."
+          else
+            echo "::warning::GOOGLE_SERVICE_INFO_PLIST_B64 secret not set; writing empty plist (app will run local-only)."
+            cat > ios/Runner/GoogleService-Info.plist <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict/></plist>
+          EOF
+          fi
+
+      - name: Build unsigned iOS release
+        run: >
+          flutter build ios --release --no-codesign
+          --dart-define=TMDB_TOKEN=${{ secrets.TMDB_TOKEN }}
+          --dart-define=ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}
+
+      - name: Verify GoogleService-Info.plist is bundled
+        run: |
+          test -f build/ios/iphoneos/Runner.app/GoogleService-Info.plist || {
+            echo "ERROR: GoogleService-Info.plist missing from Runner.app!"
+            exit 1
+          }
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ipa/Payload/
+          (cd build/ipa && zip -r -y ../TMovies-unsigned.ipa Payload)
+
+      - name: Upload TMovies-unsigned.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: TMovies-unsigned-ipa
+          path: build/TMovies-unsigned.ipa
+          if-no-files-found: error

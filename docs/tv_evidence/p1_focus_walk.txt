@@ -1,0 +1,6 @@
+stop 1: focused=2
+stop 2: focused=Luther
+stop 3: focused=The Shawshank Redemption
+stop 4: focused=Torchwood
+stop 5: focused=Doctor Who
+stop 6: focused=Smallville

@@ -1,0 +1,58 @@
+tv focus: -
+tv focus: cw:0
+tv focusable mounted: cw-info:0
+tv focusable mounted: cw-remove:0
+tv focusable ready: cw-info:0 canFocus=true skip=false rect=Offset(149.0, 343.0) Size(62.0, 62.0)
+tv focusable ready: cw-remove:0 canFocus=true skip=false rect=Offset(215.0, 343.0) Size(62.0, 62.0)
+tv focus: -
+tv focus: cw:220542
+tv focusable mounted: cw-info:220542
+tv focusable mounted: cw-remove:220542
+tv focusable ready: cw-info:220542 canFocus=true skip=false rect=Offset(297.0, 75.0) Size(62.0, 62.0)
+tv focusable ready: cw-remove:220542 canFocus=true skip=false rect=Offset(363.0, 75.0) Size(62.0, 62.0)
+tv focus: -
+tv focus: landscape:1400940
+tv focus: -
+tv focus: landscape:1411
+tv focus: -
+tv focus: landscape:83631
+tv focus: -
+tv focus: landscape:1426
+tv focusable mounted: landscape:41956
+tv focusable ready: landscape:41956 canFocus=true skip=false rect=Offset(928.0, 72.0) Size(240.0, 145.0)
+tv focus: -
+tv focus: poster:1311031
+tv focus: -
+tv focus: poster:1621552
+tv focusable mounted: poster:238
+tv focusable ready: poster:238 canFocus=true skip=false rect=Offset(1076.0, 73.0) Size(132.0, 198.0)
+tv focus: -
+tv focus: poster:278
+tv focusable mounted: poster:687163
+tv focusable ready: poster:687163 canFocus=true skip=false rect=Offset(1076.0, 73.0) Size(132.0, 198.0)
+tv focus: -
+tv focus: poster:15226
+tv focus: -
+tv focus: poster:2661
+tv focusable mounted: poster:1399
+tv focusable ready: poster:1399 canFocus=true skip=false rect=Offset(1076.0, 252.0) Size(132.0, 198.0)
+tv focus: -
+tv focus: poster:424
+tv focusable mounted: poster:57243
+tv focusable ready: poster:57243 canFocus=true skip=false rect=Offset(1076.0, 252.0) Size(132.0, 198.0)
+tv focus: -
+tv focus: poster:1399
+tv focusable mounted: poster:60572
+tv focusable ready: poster:60572 canFocus=true skip=false rect=Offset(1076.0, 252.0) Size(132.0, 198.0)
+tv focus: -
+tv focus: poster:57243
+tv focusable mounted: poster:4604
+tv focusable ready: poster:4604 canFocus=true skip=false rect=Offset(1076.0, 252.0) Size(132.0, 198.0)
+tv focus: -
+tv focus: poster:60572
+tv focusable mounted: poster:30984
+tv focusable ready: poster:30984 canFocus=true skip=false rect=Offset(1076.0, 252.0) Size(132.0, 198.0)
+tv focus: -
+tv focus: poster:4604
+tv focusable mounted: poster:32798
+tv focusable ready: poster:32798 canFocus=true skip=false rect=Offset(1076.0, 252.0) Size(132.0, 198.0)

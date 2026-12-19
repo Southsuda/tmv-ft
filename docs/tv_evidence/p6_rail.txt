@@ -1,0 +1,22 @@
+# TV rail traversal — DPAD only (captured 2026-10-26, APK without START_ROUTE)
+# From Home: LEFT reaches the rail, UP clamps at Home, six DOWNs reach Settings, OK opens it.
+10-26 21:44:54.025  8866  8866 I flutter : [TMovies] tv focus: rail:Home
+10-26 21:44:54.026  8866  8866 I flutter : [TMovies] tv rail: Home
+10-26 21:45:01.118  8866  8866 I flutter : [TMovies] tv rail: Live TV
+10-26 21:45:01.121  8866  8866 I flutter : [TMovies] tv focus: rail:Live TV
+10-26 21:45:01.121  8866  8866 I flutter : [TMovies] tv rail: Live TV
+10-26 21:45:01.751  8866  8866 I flutter : [TMovies] tv rail: Sports
+10-26 21:45:01.754  8866  8866 I flutter : [TMovies] tv focus: rail:Sports
+10-26 21:45:01.754  8866  8866 I flutter : [TMovies] tv rail: Sports
+10-26 21:45:02.787  8866  8866 I flutter : [TMovies] tv rail: Discover
+10-26 21:45:02.789  8866  8866 I flutter : [TMovies] tv focus: rail:Discover
+10-26 21:45:02.789  8866  8866 I flutter : [TMovies] tv rail: Discover
+10-26 21:45:03.487  8866  8866 I flutter : [TMovies] tv rail: Search
+10-26 21:45:03.490  8866  8866 I flutter : [TMovies] tv focus: rail:Search
+10-26 21:45:03.490  8866  8866 I flutter : [TMovies] tv rail: Search
+10-26 21:45:04.117  8866  8866 I flutter : [TMovies] tv rail: My stuff
+10-26 21:45:04.119  8866  8866 I flutter : [TMovies] tv focus: rail:My stuff
+10-26 21:45:04.119  8866  8866 I flutter : [TMovies] tv rail: My stuff
+10-26 21:45:04.746  8866  8866 I flutter : [TMovies] tv rail: Settings
+10-26 21:45:04.750  8866  8866 I flutter : [TMovies] tv focus: rail:Settings
+10-26 21:45:04.750  8866  8866 I flutter : [TMovies] tv rail: Settings

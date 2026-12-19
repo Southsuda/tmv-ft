@@ -1,0 +1,7 @@
+application: label='TMovies' icon='res/BW.xml' banner='res/9n.png'
+launchable-activity: name='com.tmovies.tmovies_flutter.MainActivity'  label='' icon=''
+leanback-launchable-activity: name='com.tmovies.tmovies_flutter.MainActivity'  label='' icon='' banner=''
+  uses-feature-not-required: name='android.hardware.gamepad'
+  uses-feature-not-required: name='android.hardware.touchscreen'
+  uses-feature-not-required: name='android.software.leanback'
+  uses-feature: name='android.hardware.wifi'

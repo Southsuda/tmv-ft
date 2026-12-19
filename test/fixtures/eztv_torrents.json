@@ -1,0 +1,55 @@
+{
+ "torrents_count": 1095721,
+ "limit": 4,
+ "page": 1,
+ "torrents": [
+  {
+   "id": 3175583,
+   "hash": "020b530ec1e2b131bf360b7f2501745888b13e1f",
+   "filename": "Boston Blue S02E03 Fire in the Hole 720p AMZN WEB-DL DDP5 1 H 264-RAWR[EZTVx.to].mkv",
+   "magnet_url": "magnet:?xt=urn:btih:020b530ec1e2b131bf360b7f2501745888b13e1f&dn=Boston+Blue+S02E03+Fire+in+the+Hole+720p+AMZN+WEB-DL+DDP5+1+H+264-RAWR%5Beztvx.to%5D&tr=udp://tracker.opentrackr.org:1337/announce&tr=udp://open.stealth.si:80/announce&tr=udp://tracker.torrent.eu.org:451/announce&tr=udp://tracker.dler.org:6969/announce&tr=https://tracker.moeblog.cn:443/announce&tr=https://tracker.zhuqiy.com:443/announce&tr=udp://open.dstud.io:6969/announce",
+   "title": "Boston Blue S02E03 Fire in the Hole 720p AMZN WEB-DL DDP5 1 H 264-RAWR EZTV",
+   "imdb_id": "35826715",
+   "season": "2",
+   "episode": "3",
+   "small_screenshot": "",
+   "large_screenshot": "",
+   "seeds": 1,
+   "peers": 1,
+   "date_released_unix": 1792823655,
+   "size_bytes": "1200352510"
+  },
+  {
+   "id": 3175582,
+   "hash": "56f2f297f9dd8cbfb491f7003c9fa6b6ba5da903",
+   "filename": "boston.blue.s02e03.1080p.web.h264-cakes[EZTVx.to].mkv",
+   "magnet_url": "magnet:?xt=urn:btih:56f2f297f9dd8cbfb491f7003c9fa6b6ba5da903&dn=boston.blue.s02e03.1080p.web.h264-cakes%5Beztvx.to%5D&tr=udp://tracker.opentrackr.org:1337/announce&tr=udp://open.stealth.si:80/announce&tr=udp://tracker.torrent.eu.org:451/announce&tr=udp://tracker.dler.org:6969/announce&tr=https://tracker.moeblog.cn:443/announce&tr=https://tracker.zhuqiy.com:443/announce&tr=udp://open.dstud.io:6969/announce",
+   "title": "Boston Blue S02E03 1080p WEB H264-CAKES EZTV",
+   "imdb_id": "35826715",
+   "season": "2",
+   "episode": "3",
+   "small_screenshot": "",
+   "large_screenshot": "",
+   "seeds": 28,
+   "peers": 119,
+   "date_released_unix": 1792822226,
+   "size_bytes": "2856483845"
+  },
+  {
+   "id": 3175581,
+   "hash": "4d405c045f02d9f1a2b79947c255be6e6218a85c",
+   "filename": "Fire.Country.S05E03.What.Needs.to.Be.Done.1080p.HEVC.x265-MeGusta[EZTVx.to].mkv",
+   "magnet_url": "magnet:?xt=urn:btih:4d405c045f02d9f1a2b79947c255be6e6218a85c&dn=Fire.Country.S05E03.What.Needs.to.Be.Done.1080p.HEVC.x265-MeGusta%5Beztvx.to%5D&tr=udp://tracker.opentrackr.org:1337/announce&tr=udp://open.stealth.si:80/announce&tr=udp://tracker.torrent.eu.org:451/announce&tr=udp://tracker.dler.org:6969/announce&tr=https://tracker.moeblog.cn:443/announce&tr=https://tracker.zhuqiy.com:443/announce&tr=udp://open.dstud.io:6969/announce",
+   "title": "Fire Country S05E03 What Needs to Be Done 1080p HEVC x265-MeGusta EZTV",
+   "imdb_id": "16098700",
+   "season": "5",
+   "episode": "3",
+   "small_screenshot": "",
+   "large_screenshot": "",
+   "seeds": 342,
+   "peers": 191,
+   "date_released_unix": 1792819937,
+   "size_bytes": "672494480"
+  }
+ ]
+}

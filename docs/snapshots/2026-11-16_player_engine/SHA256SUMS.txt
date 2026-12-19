@@ -1,0 +1,10 @@
+15b8e68c2ded21cc0799363574a62d62c68f6f56ac02a0d9b2801cf446a6dc74    113198  lib/features/player/direct_player_screen.dart
+7987b4e5a88edc0195f2af439fdc17d8df8fda97762cb0eef8702b92e77e57bf     39758  lib/core/media/player_surface.dart
+0b1196a196ed397387448d506fe05625361044f8f627ed86a6a5503c7e2951a4     11107  lib/core/media/media3_surface.dart
+5b1a6af14787b6c5b157962729fe9048895b5e29b26e7bdcfe3ec32b1fe15ec3       905  lib/core/media/local_engine_policy.dart
+e8d2943c0aeba143ad57389909f69b6246c431272945b12fd3301cda6212eac5     11714  lib/core/media/hdr_probe.dart
+c62855927dcf73352fdf4ccb1860ea4e0665ace7b77e6d55acc7a4a8a57ea7e3     19980  android/app/src/main/kotlin/com/tmovies/tmovies_flutter/MainActivity.kt
+f8fbe2ad911b005898a84e8dc54c3cc6ea9c27fbb930201a696f246bbaf426fc     16651  android/app/src/main/kotlin/com/tmovies/tmovies_flutter/Media3PlayerView.kt
+2d0aaa1fd8533679f2b45ee9ef7ff7abff5188c2bce7609ecc3820d0f935a706       822  android/app/src/main/res/layout/media3_player_view.xml
+ac44710d85596c2e0fc2099c562688bb3a3ed1ff1573e89098d4238c1c99fe63      1029  android/app/src/main/res/layout/media3_player_view_surface.xml
+apk-sha1 c88fe323f0d605b1f6ef15e5867e244de1a30d59  63777682  build/app/outputs/flutter-apk/app-release.apk

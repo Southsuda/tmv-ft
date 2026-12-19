@@ -1,0 +1,50 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "pairing": {
+      ".read": false,
+      ".write": false,
+
+      "$code": {
+        ".read": "now - data.child('createdAt').val() < 300000",
+
+        ".write": "(!data.exists() && newData.hasChildren(['createdAt', 'device'])) || (data.exists() && now - data.child('createdAt').val() < 300000 && ((auth != null && !data.child('ownerId').exists() && newData.child('ownerId').exists()) || !newData.exists()))",
+
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "device": { ".validate": "newData.isString() && newData.val().length <= 32" },
+        "ownerId": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128"
+        },
+        "approvedAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "profiles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+
+    "watchlists": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+
+    "continue_watching": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+
+    "latest": { ".read": true, ".write": false },
+    "latest_ng": { ".read": true, ".write": false },
+    "dl_link": { ".read": true, ".write": false }
+  }
+}
