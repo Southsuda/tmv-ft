@@ -39,17 +39,16 @@ jobs:
         env:
           GOOGLE_SERVICE_INFO_PLIST_B64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}
         run: |
-          if [ -n "$GOOGLE_SERVICE_INFO_PLIST_B64" ]; then
-            echo "$GOOGLE_SERVICE_INFO_PLIST_B64" | base64 --decode > ios/Runner/GoogleService-Info.plist
-            echo "Restored GoogleService-Info.plist from secret."
-          else
-            echo "::warning::GOOGLE_SERVICE_INFO_PLIST_B64 secret not set; writing empty plist (app will run local-only)."
-            cat > ios/Runner/GoogleService-Info.plist <<'EOF'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict/></plist>
-          EOF
+          if [ -z "$GOOGLE_SERVICE_INFO_PLIST_B64" ]; then
+            echo "ERROR: GOOGLE_SERVICE_INFO_PLIST_B64 secret is missing or empty."
+            exit 1
           fi
+          printf '%s' "$GOOGLE_SERVICE_INFO_PLIST_B64" | tr -d '\r\n ' | base64 --decode > ios/Runner/GoogleService-Info.plist
+          grep -q "GOOGLE_APP_ID" ios/Runner/GoogleService-Info.plist || {
+            echo "ERROR: Decoded GoogleService-Info.plist is missing GOOGLE_APP_ID!"
+            exit 1
+          }
+          echo "Restored and verified GoogleService-Info.plist from secret."
 
       - name: Build unsigned iOS release
         run: >
@@ -61,6 +60,10 @@ jobs:
         run: |
           test -f build/ios/iphoneos/Runner.app/GoogleService-Info.plist || {
             echo "ERROR: GoogleService-Info.plist missing from Runner.app!"
+            exit 1
+          }
+          grep -q "GOOGLE_APP_ID" build/ios/iphoneos/Runner.app/GoogleService-Info.plist || {
+            echo "ERROR: Bundled GoogleService-Info.plist is missing GOOGLE_APP_ID!"
             exit 1
           }
 
