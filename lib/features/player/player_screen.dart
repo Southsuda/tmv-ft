@@ -25,6 +25,7 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:drift/drift.dart' show Value;
@@ -34,6 +35,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../../app/theme.dart';
 import '../../app/tv_theme.dart';
@@ -738,9 +740,51 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     return null;
   }
 
+  static const String _kInlineVideoShimJs = r'''
+(function() {
+  function patch(v) {
+    if (!v || v.tagName !== 'VIDEO') return;
+    try {
+      v.setAttribute('playsinline', '');
+      v.setAttribute('webkit-playsinline', '');
+      v.playsInline = true;
+      v.webkitEnterFullscreen = function() {};
+      v.webkitEnterFullScreen = function() {};
+    } catch (_) {}
+  }
+  try {
+    if (window.HTMLVideoElement && HTMLVideoElement.prototype) {
+      HTMLVideoElement.prototype.webkitEnterFullscreen = function() {};
+      HTMLVideoElement.prototype.webkitEnterFullScreen = function() {};
+    }
+  } catch (_) {}
+  document.querySelectorAll('video').forEach(patch);
+  try {
+    new MutationObserver(function(muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes || [];
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (n.tagName === 'VIDEO') patch(n);
+          else if (n.querySelectorAll) n.querySelectorAll('video').forEach(patch);
+        }
+      }
+    }).observe(document.documentElement || document, { childList: true, subtree: true });
+  } catch (_) {}
+})();
+''';
+
   Future<void> _createController(String url) async {
     _loadedUrl = url;
-    final controller = WebViewController();
+    PlatformWebViewControllerCreationParams params =
+        const PlatformWebViewControllerCreationParams();
+    if (WebViewPlatform.instance is WebKitWebViewPlatform) {
+      params = WebKitWebViewControllerCreationParams(
+        allowsInlineMediaPlayback: true,
+        mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{},
+      );
+    }
+    final controller = WebViewController.fromPlatformCreationParams(params);
     await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
     await controller.setUserAgent(_kUserAgent);
     await controller.setBackgroundColor(Colors.black);
@@ -780,6 +824,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         onPageStarted: (url) {
           _pageHost = Uri.tryParse(url)?.host ?? _pageHost;
           log('webview load start: $url');
+          if (Platform.isIOS) {
+            unawaited(
+              controller.runJavaScript(_kInlineVideoShimJs).catchError((_) {}),
+            );
+          }
           // Inject as early as the plugin allows: window.open and click hijacks
           // must be neutralised before the embed's own scripts run.
           unawaited(_injectShield(controller, 'page started'));
@@ -794,6 +843,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               setState(() => _loading = false);
             }
           });
+          if (Platform.isIOS) {
+            try {
+              await controller.runJavaScript(_kInlineVideoShimJs);
+            } catch (_) {}
+          }
           await _injectShield(controller, 'page finished');
           await controller.runJavaScript(
             ProgressScript.build(expectedStartSeconds: _startAtSeconds),

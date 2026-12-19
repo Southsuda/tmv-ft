@@ -35,6 +35,7 @@ class StreamProxyServer {
   Future<String> getProxiedUrl(
     String streamUrl, {
     Map<String, String>? headers,
+    bool? forceHls,
   }) async {
     _currentTargetUrl = streamUrl;
     _currentHeaders = {
@@ -50,7 +51,8 @@ class StreamProxyServer {
     }
 
     final port = _server!.port;
-    final isHls = streamUrl.contains('.m3u8') || streamUrl.contains('/hls');
+    final isHls =
+        forceHls ?? (streamUrl.contains('.m3u8') || streamUrl.contains('/hls'));
 
     if (isHls) {
       return 'http://127.0.0.1:$port/playlist.m3u8?target=${Uri.encodeComponent(streamUrl)}';
@@ -166,6 +168,7 @@ class StreamProxyServer {
     final port = _server?.port ?? 8080;
     final lines = const LineSplitter().convert(body);
     final rewritten = <String>[];
+    var prevWasStreamInf = false;
 
     for (final line in lines) {
       final trimmed = line.trim();
@@ -176,12 +179,15 @@ class StreamProxyServer {
       if (trimmed.startsWith('#')) {
         // Tag line - if it has URI="..." in it (like subtitle, audio renditions, or encryption keys)
         if (trimmed.contains('URI="')) {
+          final isSubTag =
+              trimmed.startsWith('#EXT-X-MEDIA') ||
+              trimmed.startsWith('#EXT-X-I-FRAME-STREAM-INF');
           final rewrittenTag = trimmed.replaceAllMapped(
             RegExp(r'URI="([^"]+)"'),
             (match) {
               final uriStr = match.group(1)!;
               final abs = baseUri.resolve(uriStr).toString();
-              final isPlaylist = abs.contains('.m3u8');
+              final isPlaylist = abs.contains('.m3u8') || isSubTag;
               final proxyPath = isPlaylist ? '/hls_sub' : '/hls_seg';
               return 'URI="http://127.0.0.1:$port$proxyPath?target=${Uri.encodeComponent(abs)}"';
             },
@@ -190,12 +196,14 @@ class StreamProxyServer {
         } else {
           rewritten.add(trimmed);
         }
+        prevWasStreamInf = trimmed.startsWith('#EXT-X-STREAM-INF');
       } else {
         // Media segment or nested playlist URL
         final abs = baseUri.resolve(trimmed).toString();
-        final isPlaylist = abs.contains('.m3u8');
+        final isPlaylist = prevWasStreamInf || abs.contains('.m3u8');
         final proxyPath = isPlaylist ? '/hls_sub' : '/hls_seg';
         rewritten.add('http://127.0.0.1:$port$proxyPath?target=${Uri.encodeComponent(abs)}');
+        prevWasStreamInf = false;
       }
     }
 

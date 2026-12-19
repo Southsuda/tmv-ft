@@ -567,6 +567,10 @@ class PlayerSurface implements PlaybackSurface {
         // forever, which is how a stream that never sends a byte sat on screen
         // for two minutes before the player gave up on it.
         await platform.setProperty('network-timeout', '10');
+        // Accept disguised HLS segment/playlist extensions (.txt/.png/.jpg)
+        // and avoid TLS certificate failures on scraped CDNs.
+        await platform.setProperty('demuxer-lavf-o', 'allowed_extensions=ALL');
+        await platform.setProperty('tls-verify', 'no');
       }
     } catch (e) {
       log('mpv tuning notice: $e');

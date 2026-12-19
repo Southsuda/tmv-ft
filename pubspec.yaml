@@ -50,6 +50,7 @@ dependencies:
   # fetched at runtime any more.
   webview_flutter: ^4.14.1
   webview_flutter_android: ^4.14.1
+  webview_flutter_wkwebview: ^3.26.0
   # Native playback for the `direct` source kind (debrid/range-served MKV) and
   # for live HLS. libmpv demuxes Matroska and does HTTP range seeking, which is
   # exactly what the WebView player cannot do (Chromium has no MKV demuxer for

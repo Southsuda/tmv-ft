@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../../app/theme.dart';
 import '../../core/ad_shield.dart';
@@ -467,9 +469,51 @@ class _SportsPlayerScreenState extends ConsumerState<SportsPlayerScreen> {
         lower.contains('.mp4');
   }
 
+  static const String _kInlineVideoShimJs = r'''
+(function() {
+  function patch(v) {
+    if (!v || v.tagName !== 'VIDEO') return;
+    try {
+      v.setAttribute('playsinline', '');
+      v.setAttribute('webkit-playsinline', '');
+      v.playsInline = true;
+      v.webkitEnterFullscreen = function() {};
+      v.webkitEnterFullScreen = function() {};
+    } catch (_) {}
+  }
+  try {
+    if (window.HTMLVideoElement && HTMLVideoElement.prototype) {
+      HTMLVideoElement.prototype.webkitEnterFullscreen = function() {};
+      HTMLVideoElement.prototype.webkitEnterFullScreen = function() {};
+    }
+  } catch (_) {}
+  document.querySelectorAll('video').forEach(patch);
+  try {
+    new MutationObserver(function(muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes || [];
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (n.tagName === 'VIDEO') patch(n);
+          else if (n.querySelectorAll) n.querySelectorAll('video').forEach(patch);
+        }
+      }
+    }).observe(document.documentElement || document, { childList: true, subtree: true });
+  } catch (_) {}
+})();
+''';
+
   void _initWebView(String url) {
     _webLoading = true;
-    final controller = WebViewController();
+    PlatformWebViewControllerCreationParams params =
+        const PlatformWebViewControllerCreationParams();
+    if (WebViewPlatform.instance is WebKitWebViewPlatform) {
+      params = WebKitWebViewControllerCreationParams(
+        allowsInlineMediaPlayback: true,
+        mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{},
+      );
+    }
+    final controller = WebViewController.fromPlatformCreationParams(params);
     _webController = controller;
     controller
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -484,6 +528,11 @@ class _SportsPlayerScreenState extends ConsumerState<SportsPlayerScreen> {
           onPageStarted: (pageUrl) async {
             log('sports webview: page started $pageUrl');
             if (mounted) setState(() => _webLoading = true);
+            if (Platform.isIOS) {
+              try {
+                await controller.runJavaScript(_kInlineVideoShimJs);
+              } catch (_) {}
+            }
             try {
               await controller.runJavaScript(AdShield.script());
             } catch (e) {
@@ -502,6 +551,11 @@ class _SportsPlayerScreenState extends ConsumerState<SportsPlayerScreen> {
             if (mounted) {
               setState(() => _webLoading = false);
               _resetHideTimer();
+            }
+            if (Platform.isIOS) {
+              try {
+                await controller.runJavaScript(_kInlineVideoShimJs);
+              } catch (_) {}
             }
             try {
               await controller.runJavaScript(AdShield.script());

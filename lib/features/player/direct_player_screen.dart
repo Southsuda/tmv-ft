@@ -41,6 +41,7 @@ import '../../core/media/media3_surface.dart';
 import '../../core/media/hdr_probe.dart';
 import '../../core/media/local_engine_policy.dart';
 import '../../core/media/player_surface.dart';
+import '../../core/media/stream_proxy_server.dart';
 import '../../core/media/subtitle_file_cache.dart';
 import '../../core/media/subtitle_parser.dart';
 import '../../core/play_sources.dart';
@@ -2261,9 +2262,37 @@ class _DirectPlayerScreenState extends ConsumerState<DirectPlayerScreen>
     // it from `startAt == 0` was wrong: an instant Resume that arrives with no
     // known position also passes zero, and that is what let 521 ms overwrite 5m.
     _userStartedOver = startedOver || (widget.startOver && startAt == null);
+    var openUrl = candidate.stream.url;
+    var openHeaders = candidate.headers;
+    if (Platform.isIOS) {
+      final lower = openUrl.toLowerCase();
+      final mime = (candidate.stream.mimeType ?? '').toLowerCase();
+      final isRemoteHttp =
+          (lower.startsWith('http://') || lower.startsWith('https://')) &&
+          !lower.contains('127.0.0.1') &&
+          !lower.contains('localhost');
+      final isHls =
+          mime.contains('mpegurl') ||
+          lower.contains('.m3u8') ||
+          lower.contains('.txt') ||
+          lower.contains('/hls');
+      if (isRemoteHttp && isHls) {
+        try {
+          openUrl = await StreamProxyServer.instance.getProxiedUrl(
+            openUrl,
+            headers: candidate.headers,
+            forceHls: true,
+          );
+          openHeaders = const {};
+          log('ios hls proxy: routed via local StreamProxyServer');
+        } catch (e) {
+          log('ios hls proxy failed, falling back to raw url: $e');
+        }
+      }
+    }
     await _surface.open(
-      candidate.stream.url,
-      headers: candidate.headers,
+      openUrl,
+      headers: openHeaders,
       mimeType: candidate.stream.mimeType,
       startAt: resume,
       // The timeline [resume] is expressed in: the surface fraction-scales
