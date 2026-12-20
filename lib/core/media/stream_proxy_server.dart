@@ -113,7 +113,7 @@ class StreamProxyServer {
   }) async {
     var currentUrl = initialUrl;
     for (var hop = 0; hop < maxHops; hop++) {
-      final uri = Uri.parse(currentUrl);
+      final uri = Uri.parse(currentUrl).removeFragment();
       final req = await _httpClient.getUrl(uri);
       req.followRedirects = false; // Handle redirects manually
       _applyHeaders(req, currentUrl);
@@ -135,7 +135,7 @@ class StreamProxyServer {
       return (response: res, finalUri: uri);
     }
 
-    final uri = Uri.parse(currentUrl);
+    final uri = Uri.parse(currentUrl).removeFragment();
     final req = await _httpClient.getUrl(uri);
     _applyHeaders(req, currentUrl);
     if (range != null && range.isNotEmpty) {
@@ -212,6 +212,7 @@ class StreamProxyServer {
     final output = rewritten.join('\n');
     request.response.statusCode = HttpStatus.ok;
     request.response.headers.set('Content-Type', 'application/vnd.apple.mpegurl');
+    request.response.headers.set('Cache-Control', 'no-store');
     request.response.headers.set('Access-Control-Allow-Origin', '*');
     request.response.write(output);
     await request.response.close();

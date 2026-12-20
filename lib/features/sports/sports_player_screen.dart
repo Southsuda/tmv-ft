@@ -13,6 +13,7 @@ import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 import '../../app/theme.dart';
 import '../../core/ad_shield.dart';
 import '../../core/media/player_surface.dart';
+import '../../core/media/stream_proxy_server.dart';
 import '../../core/providers.dart';
 import '../../core/screen_orientation.dart';
 import '../../models/sports/sports_models.dart';
@@ -27,6 +28,12 @@ import '../player/streamed_embed.dart';
 import '../player/widgets/cast_sheet.dart';
 import '../player/widgets/player_brightness_slider.dart';
 import 'sports_embed_autoplay.dart';
+
+bool _isSportsBiteHls(String url) {
+  final lower = url.toLowerCase();
+  return lower.contains('sportsbite.org/k/') ||
+      lower.contains('sportsbite.org/v/');
+}
 
 enum _FitMode {
   fit('Fit', BoxFit.contain),
@@ -325,8 +332,31 @@ class _SportsPlayerScreenState extends ConsumerState<SportsPlayerScreen> {
   }
 
   Future<void> _openNative(String url, {Map<String, String>? headers}) async {
-    _currentPlayableUrl = url;
-    await _surface.open(url, headers: headers);
+    var openUrl = url;
+    var openHeaders = headers;
+    final lower = url.toLowerCase();
+    final isRemoteHttp =
+        (lower.startsWith('http://') || lower.startsWith('https://')) &&
+        !lower.contains('127.0.0.1') &&
+        !lower.contains('localhost');
+    final shouldProxy =
+        _isSportsBiteHls(url) ||
+        (Platform.isIOS && isRemoteHttp && lower.contains('.m3u8'));
+    if (shouldProxy && isRemoteHttp) {
+      try {
+        openUrl = await StreamProxyServer.instance.getProxiedUrl(
+          url,
+          headers: headers,
+          forceHls: true,
+        );
+        openHeaders = const {};
+        log('sports: proxied HLS feed via StreamProxyServer');
+      } catch (e) {
+        log('sports: StreamProxyServer failed, falling back to raw url: $e');
+      }
+    }
+    _currentPlayableUrl = openUrl;
+    await _surface.open(openUrl, headers: openHeaders);
     if (_muted) unawaited(_surface.setVolume(0));
   }
 
@@ -466,7 +496,8 @@ class _SportsPlayerScreenState extends ConsumerState<SportsPlayerScreen> {
     final lower = url.toLowerCase();
     return lower.contains('.m3u8') ||
         lower.contains('.ts') ||
-        lower.contains('.mp4');
+        lower.contains('.mp4') ||
+        _isSportsBiteHls(url);
   }
 
   static const String _kInlineVideoShimJs = r'''
@@ -1532,6 +1563,7 @@ class _SportsFeedSheet extends StatelessWidget {
         lower.contains('.m3u8') ||
         lower.contains('.ts') ||
         lower.contains('.mp4') ||
+        _isSportsBiteHls(s.url) ||
         StreamedEmbed.matches(s.url);
     final sub = [
       if (s.language != null && s.language!.isNotEmpty) s.language!,
