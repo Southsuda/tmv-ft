@@ -85,9 +85,11 @@ class StreamProxyServer {
         return;
       }
 
-      if (path == '/playlist.m3u8' || path == '/hls_sub') {
+      if (path == '/playlist.m3u8' ||
+          path == '/hls_sub' ||
+          path == '/hls_sub.m3u8') {
         await _handleHlsPlaylist(request, target);
-      } else if (path == '/hls_seg') {
+      } else if (path == '/hls_seg' || path == '/hls_seg.ts') {
         await _handleDirectStream(request, target, isHlsSegment: true);
       } else {
         // Direct stream (/video.mp4, /video.mkv, etc.)
@@ -188,7 +190,7 @@ class StreamProxyServer {
               final uriStr = match.group(1)!;
               final abs = baseUri.resolve(uriStr).toString();
               final isPlaylist = abs.contains('.m3u8') || isSubTag;
-              final proxyPath = isPlaylist ? '/hls_sub' : '/hls_seg';
+              final proxyPath = isPlaylist ? '/hls_sub.m3u8' : '/hls_seg.ts';
               return 'URI="http://127.0.0.1:$port$proxyPath?target=${Uri.encodeComponent(abs)}"';
             },
           );
@@ -201,7 +203,7 @@ class StreamProxyServer {
         // Media segment or nested playlist URL
         final abs = baseUri.resolve(trimmed).toString();
         final isPlaylist = prevWasStreamInf || abs.contains('.m3u8');
-        final proxyPath = isPlaylist ? '/hls_sub' : '/hls_seg';
+        final proxyPath = isPlaylist ? '/hls_sub.m3u8' : '/hls_seg.ts';
         rewritten.add('http://127.0.0.1:$port$proxyPath?target=${Uri.encodeComponent(abs)}');
         prevWasStreamInf = false;
       }
@@ -229,23 +231,28 @@ class StreamProxyServer {
 
     // Deduce or forward content-type
     var contentType = upstreamRes.headers.value('content-type');
-    if (contentType == null || contentType.isEmpty || contentType == 'application/octet-stream') {
+    final ctLower = (contentType ?? '').toLowerCase();
+    final isDisguisedOrGeneric =
+        contentType == null ||
+        contentType.isEmpty ||
+        ctLower.contains('application/octet-stream') ||
+        ctLower.startsWith('image/') ||
+        ctLower.startsWith('text/');
+    if (isDisguisedOrGeneric) {
       if (isHlsSegment) {
-        if (streamUrl.contains('.ts') || streamUrl.contains('.m2ts')) {
-          contentType = 'video/mp2t';
-        } else if (streamUrl.contains('.m4s') || streamUrl.contains('.mp4')) {
+        if (streamUrl.contains('.m4s') || streamUrl.contains('.mp4')) {
           contentType = 'video/mp4';
         } else if (streamUrl.contains('.aac')) {
           contentType = 'audio/aac';
+        } else {
+          contentType = 'video/mp2t';
         }
       } else {
         contentType = streamUrl.contains('.mkv') ? 'video/x-matroska' : 'video/mp4';
       }
     }
 
-    if (contentType != null) {
-      request.response.headers.set('Content-Type', contentType);
-    }
+    request.response.headers.set('Content-Type', contentType);
 
     final contentLength = upstreamRes.headers.value('content-length');
     if (contentLength != null) {

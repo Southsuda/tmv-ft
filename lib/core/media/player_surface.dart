@@ -568,8 +568,19 @@ class PlayerSurface implements PlaybackSurface {
         // for two minutes before the player gave up on it.
         await platform.setProperty('network-timeout', '10');
         // Accept disguised HLS segment/playlist extensions (.txt/.png/.jpg)
-        // and avoid TLS certificate failures on scraped CDNs.
-        await platform.setProperty('demuxer-lavf-o', 'allowed_extensions=ALL');
+        // and disable FFmpeg 7.1+'s strict `extension_picky` check which
+        // rejects relay/proxy segment URLs that lack a `.ts`/`.m4s` suffix.
+        try {
+          await platform.setProperty(
+            'demuxer-lavf-o',
+            'allowed_extensions=ALL,extension_picky=0',
+          );
+        } catch (_) {
+          await platform.setProperty(
+            'demuxer-lavf-o',
+            'allowed_extensions=ALL',
+          );
+        }
         await platform.setProperty('tls-verify', 'no');
       }
     } catch (e) {
