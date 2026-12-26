@@ -72,16 +72,17 @@ class AppUpdateService {
     return false;
   }
 
-  /// Checks Firebase RTDB for `latest_ng` and `dl_link`.
+  /// Checks Firebase RTDB for `latest_ng` and `dl_link` (Android) / `ipa_link` (iOS).
   Future<AppUpdateInfo?> checkUpdate() async {
     try {
       String? remoteVersion;
       String? downloadUrl;
+      final linkKey = Platform.isIOS ? 'ipa_link' : 'dl_link';
 
       final db = _database;
       if (db != null) {
         final verSnap = await db.ref('latest_ng').get();
-        final dlSnap = await db.ref('dl_link').get();
+        final dlSnap = await db.ref(linkKey).get();
         if (verSnap.exists) remoteVersion = verSnap.value?.toString();
         if (dlSnap.exists) downloadUrl = dlSnap.value?.toString();
       }
@@ -96,7 +97,7 @@ class AppUpdateService {
             'https://tutv-15fa9-default-rtdb.asia-southeast1.firebasedatabase.app/latest_ng.json',
           );
           final dlRes = await _dio.get<String>(
-            'https://tutv-15fa9-default-rtdb.asia-southeast1.firebasedatabase.app/dl_link.json',
+            'https://tutv-15fa9-default-rtdb.asia-southeast1.firebasedatabase.app/$linkKey.json',
           );
           remoteVersion = verRes.data?.replaceAll('"', '').trim();
           downloadUrl = dlRes.data?.replaceAll('"', '').trim();
@@ -104,6 +105,13 @@ class AppUpdateService {
       }
 
       if (remoteVersion == null || downloadUrl == null || downloadUrl.isEmpty) {
+        return null;
+      }
+
+      // Ignore placeholder or non-HTTP values (e.g. "placeholder" / "null").
+      if (!downloadUrl.startsWith('http://') &&
+          !downloadUrl.startsWith('https://')) {
+        log('update: ignoring non-URL $linkKey value: $downloadUrl');
         return null;
       }
 
@@ -128,11 +136,36 @@ class AppUpdateService {
     }
   }
 
-  /// Downloads the APK to app cache and launches the package installer.
-  Future<void> downloadAndInstall({
+  /// Downloads the APK (Android: launches installer) or IPA (iOS: saves to
+  /// Documents/, exposed in the Files app under On My iPhone → TMovies).
+  /// Returns the saved file path on iOS, or `null` on Android.
+  Future<String?> downloadAndInstall({
     required String downloadUrl,
     required void Function(int received, int total) onProgress,
+    String? version,
   }) async {
+    if (Platform.isIOS) {
+      final dir = await getApplicationDocumentsDirectory();
+      final safeVer = (version ?? '').replaceAll(RegExp(r'[^0-9A-Za-z._-]'), '');
+      final fileName =
+          safeVer.isEmpty ? 'TMovies-update.ipa' : 'TMovies-$safeVer.ipa';
+      final ipaPath = '${dir.path}/$fileName';
+      final file = File(ipaPath);
+      if (await file.exists()) {
+        await file.delete();
+      }
+
+      log('update: downloading IPA to $ipaPath');
+      await _dio.download(
+        downloadUrl,
+        ipaPath,
+        onReceiveProgress: onProgress,
+      );
+
+      log('update: IPA saved to $ipaPath');
+      return ipaPath;
+    }
+
     final tempDir = await getTemporaryDirectory();
     final apkPath = '${tempDir.path}/update.apk';
     final file = File(apkPath);
@@ -149,6 +182,7 @@ class AppUpdateService {
 
     log('update: download complete, calling package installer');
     await _nativeChannel.invokeMethod('installApk', {'path': apkPath});
+    return null;
   }
 
   /// Shows the update dialog (D-pad friendly for TV, touch friendly for phones).
@@ -180,22 +214,31 @@ class _UpdateDialogState extends State<_UpdateDialog> {
   bool _downloading = false;
   double _progress = 0;
   String? _error;
+  String? _savedFileName;
 
   Future<void> _startDownload() async {
     setState(() {
       _downloading = true;
       _error = null;
+      _savedFileName = null;
     });
 
     try {
-      await widget.service.downloadAndInstall(
+      final savedPath = await widget.service.downloadAndInstall(
         downloadUrl: widget.info.downloadUrl,
+        version: widget.info.latestVersion,
         onProgress: (received, total) {
           if (total > 0 && mounted) {
             setState(() => _progress = received / total);
           }
         },
       );
+      if (mounted && Platform.isIOS && savedPath != null) {
+        setState(() {
+          _downloading = false;
+          _savedFileName = savedPath.split('/').last;
+        });
+      }
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -238,6 +281,13 @@ class _UpdateDialogState extends State<_UpdateDialog> {
               'A new version (${widget.info.latestVersion}) is available. Current version is ${widget.info.currentVersion}.',
               style: const TextStyle(color: Colors.white70, fontSize: 14),
             ),
+            if (_savedFileName != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Downloaded $_savedFileName to Files → On My iPhone → TMovies. Open it from the Files app to install.',
+                style: const TextStyle(color: Color(0xFF7FD39A), fontSize: 13),
+              ),
+            ],
             if (_error != null) ...[
               const SizedBox(height: 12),
               Text(
@@ -260,6 +310,18 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                     : 'Connecting…',
                 style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
+            ] else if (_savedFileName != null) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TvButton(
+                    label: 'Done',
+                    primary: true,
+                    autofocus: true,
+                    onSelect: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
             ] else ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -270,7 +332,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                   ),
                   const SizedBox(width: 12),
                   TvButton(
-                    label: 'Update Now',
+                    label: Platform.isIOS ? 'Download IPA' : 'Update Now',
                     primary: true,
                     autofocus: true,
                     onSelect: _startDownload,
