@@ -300,6 +300,8 @@ class _TvSettingsScreenState extends ConsumerState<TvSettingsScreen> {
             (v) => ref.read(settingsServiceProvider).setNextButton(v)),
         _switchRow('Reduced animations', s.reducedAnimations, 'settings:reducedanim',
             (v) => ref.read(settingsServiceProvider).setReducedAnimations(v)),
+        _switchRow('Player debug info', s.showPlayerDebugInfo, 'settings:playerdebug',
+            (v) => ref.read(settingsServiceProvider).setShowPlayerDebugInfo(v)),
         const SizedBox(height: 10),
         _choiceRow(
           'Video scale',

@@ -32,7 +32,7 @@ class AppUpdateService {
   /// The version the package manager reports (pubspec `version:`), filled in by
   /// [loadInstalledVersion] at startup. The constant is the fallback for tests
   /// and for the first frames before the channel answers.
-  static String currentVersion = '1.2.0';
+  static String currentVersion = '1.2.1';
   static const MethodChannel _nativeChannel =
       MethodChannel('com.tmovies.flutter/native');
 

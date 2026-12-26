@@ -195,6 +195,7 @@ class PlaybackSettings {
     // ── Network / DNS ──
     this.customDnsProvider = 'System Default',
     this.reducedAnimations = false,
+    this.showPlayerDebugInfo = false,
   });
 
   final bool autoplay;
@@ -292,6 +293,9 @@ class PlaybackSettings {
   /// Minimizes screen transitions, card scaling, and decorative motion.
   final bool reducedAnimations;
 
+  /// Shows the buffer/decoder/FPS debug line in the bottom-right corner of the player.
+  final bool showPlayerDebugInfo;
+
   SkipBehavior skipBehaviorFor(SegmentType type) => switch (type) {
         SegmentType.intro => SkipBehavior.parse(skipIntro),
         SegmentType.recap => SkipBehavior.parse(skipRecap),
@@ -339,6 +343,7 @@ class PlaybackSettings {
     String? skipPreview,
     String? customDnsProvider,
     bool? reducedAnimations,
+    bool? showPlayerDebugInfo,
   }) =>
       PlaybackSettings(
         autoplay: autoplay ?? this.autoplay,
@@ -371,6 +376,7 @@ class PlaybackSettings {
         skipPreview: skipPreview ?? this.skipPreview,
         customDnsProvider: customDnsProvider ?? this.customDnsProvider,
         reducedAnimations: reducedAnimations ?? this.reducedAnimations,
+        showPlayerDebugInfo: showPlayerDebugInfo ?? this.showPlayerDebugInfo,
       );
 
   /// The rank gates for the `Auto` source, built from the user's choices.

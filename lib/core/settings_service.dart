@@ -50,6 +50,7 @@ class SettingsService {
   static const _kNavHaptics = 'nav_haptics';
   static const _kHighRefreshRate = 'high_refresh_rate';
   static const _kReducedAnimations = 'reduced_animations';
+  static const _kShowPlayerDebugInfo = 'show_player_debug_info';
   static const _kLocalDecodeMode = 'local_decode_mode';
   static const _kLocalVideoEngine = 'local_video_engine';
   static const _kScraperOrder = 'scraper_order';
@@ -133,6 +134,7 @@ class SettingsService {
         navHaptics: _boolOf(_kNavHaptics, true),
         highRefreshRate: _boolOf(_kHighRefreshRate, false),
         reducedAnimations: _boolOf(_kReducedAnimations, false),
+        showPlayerDebugInfo: _boolOf(_kShowPlayerDebugInfo, false),
         localDecodeMode: _prefs.getString(_kLocalDecodeMode) ?? 'auto',
         localVideoEngine: _prefs.getString(_kLocalVideoEngine) ?? 'auto',
         torrentEnabled: _prefs.getBool(_kTorrentEnabled) ?? false,
@@ -236,6 +238,8 @@ class SettingsService {
       _prefs.setBool(_kHighRefreshRate, v);
   Future<void> setReducedAnimations(bool v) =>
       _prefs.setBool(_kReducedAnimations, v);
+  Future<void> setShowPlayerDebugInfo(bool v) =>
+      _prefs.setBool(_kShowPlayerDebugInfo, v);
 
   Future<void> setMaxSizeGb(int v) => _prefs.setInt(
         _kMaxSizeGb,

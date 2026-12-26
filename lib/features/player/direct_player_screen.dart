@@ -1965,8 +1965,8 @@ class _DirectPlayerScreenState extends ConsumerState<DirectPlayerScreen>
             '(${fresh.map((c) => c.stream.title.split(' [').last).take(3).join(', ')})',
           );
           // Late arrivals: switch (within the first 20 s) to a fresh row that
-          // either outranks the current one in fetch order (Cinejoy/FrameX/
-          // Movy arriving after a 111477 row started playback) or is a 2160p
+          // either outranks the current one in fetch order (Cinejoy/Movy/
+          // Mapple arriving after a 111477 row started playback) or is a 2160p
           // upgrade. Fetch-order switches only ever move earlier in the
           // embed priority list, so this cannot thrash back and forth.
           if (!_embedPlaying && _playbackSeconds < 20 && _candidates.isNotEmpty) {
@@ -5245,7 +5245,8 @@ class _DirectPlayerScreenState extends ConsumerState<DirectPlayerScreen>
 
             // Always visible (not kDebugMode): on a TV box with no adb this
             // line is the only readable evidence of which decode path ran.
-            if (_candidates.isNotEmpty)
+            if (_candidates.isNotEmpty &&
+                ref.watch(playbackSettingsProvider).showPlayerDebugInfo)
               Positioned(
                 bottom: 6,
                 right: 10,

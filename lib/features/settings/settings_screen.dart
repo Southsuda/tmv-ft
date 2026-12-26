@@ -107,6 +107,9 @@ class SettingsScreen extends ConsumerWidget {
       if (next.reducedAnimations != settings.reducedAnimations) {
         await service.setReducedAnimations(next.reducedAnimations);
       }
+      if (next.showPlayerDebugInfo != settings.showPlayerDebugInfo) {
+        await service.setShowPlayerDebugInfo(next.showPlayerDebugInfo);
+      }
       if (next.skipIntro != settings.skipIntro) {
         await service.setSkipIntro(next.skipIntro);
       }
@@ -242,6 +245,13 @@ class SettingsScreen extends ConsumerWidget {
             onChanged: (v) => update(settings.copyWith(reducedAnimations: v)),
           ),
           _Section('Playback'),
+          SwitchListTile(
+            title: const Text('Player debug info'),
+            subtitle: const Text(
+                'Show buffer, decoder, and FPS stats in the bottom-right corner.'),
+            value: settings.showPlayerDebugInfo,
+            onChanged: (v) => update(settings.copyWith(showPlayerDebugInfo: v)),
+          ),
           SwitchListTile(
             title: const Text('Autoplay'),
             subtitle: const Text('Start playing as soon as the player loads'),
